@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and persistent NOTHING AI workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "language": { "type": "string", "enum": ["ar", "en", "fr"], "maxLength": 10 },
+        "theme": { "type": "string", "enum": ["light", "dark", "system"], "maxLength": 16 },
+        "defaultModel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "defaultSearchEnabled": { "type": "boolean" },
+        "defaultImageStyle": { "type": "string", "maxLength": 40 },
+        "defaultImageRatio": { "type": "string", "maxLength": 16 },
+        "saveHistory": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "language",
+        "theme",
+        "defaultModel",
+        "defaultSearchEnabled",
+        "defaultImageStyle",
+        "defaultImageRatio",
+        "saveHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A user's AI conversation thread metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "toolId": { "type": "string", "maxLength": 40 },
+        "pinned": { "type": "boolean" },
+        "messageCount": { "type": "number" },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "modelId",
+        "provider",
+        "toolId",
+        "pinned",
+        "messageCount",
+        "lastMessagePreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual message inside a user's conversation thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"], "maxLength": 20 },
+        "content": { "type": "string", "maxLength": 100000 },
+        "modelId": { "type": "string", "maxLength": 80 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "webSearchUsed": { "type": "boolean" },
+        "sources": { "type": "array", "description": "Web search source citations (max 20)." },
+        "attachments": { "type": "array", "description": "Attached file metadata (max 10)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "role",
+        "content",
+        "modelId",
+        "provider",
+        "webSearchUsed",
+        "sources",
+        "attachments",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "A generated AI image saved to the user's personal gallery.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "style": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "aspectRatio": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "quality": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "imageDataUrl": { "type": "string", "minLength": 1, "maxLength": 750000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "prompt",
+        "style",
+        "aspectRatio",
+        "quality",
+        "modelId",
+        "imageDataUrl",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace preferences isolated to the authenticated owner."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User-owned conversation headers and metadata."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user-owned conversation."
+    },
+    "/users/{userId}/gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "User's saved AI-generated image gallery items."
+    }
+  }
+}

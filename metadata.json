@@ -1,0 +1,6 @@
+{
+  "name": "NOTHING AI",
+  "description": "Advanced Multi-Model Artificial Intelligence Platform with streaming chat, live web search with sources, image generation studio, multimodal file analysis, and specialized AI tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
